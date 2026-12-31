@@ -52,6 +52,17 @@ namespace Roda.Common
 
         public static bool GetOverMaximise(DependencyObject window) => (bool)window.GetValue(OverMaximiseProperty);
 
+        /// <summary>The window buttons' names in Norwegian, for a program that shows Norwegian.</summary>
+        public static void InNorwegian(ResourceDictionary resources)
+        {
+            resources["RodaKeepOnTop"] = "Hold øverst";
+            resources["RodaStopKeepOnTop"] = "Ikke hold øverst";
+            resources["RodaMinimise"] = "Minimer";
+            resources["RodaMaximise"] = "Maksimer";
+            resources["RodaRestore"] = "Gjenopprett";
+            resources["RodaClose"] = "Lukk";
+        }
+
         private static void OnCut(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var window = (Window)d;
