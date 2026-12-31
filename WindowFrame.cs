@@ -10,7 +10,7 @@ using System.Windows.Media;
 namespace Roda.Common
 {
     /// <summary>
-    /// What the window frame in Window.xaml (4453A) needs from Windows: the cut corners of the window itself, the window buttons'
+    /// What the window frame in Window.xaml (4453A) needs from Windows: the see-through cut corners, the window buttons'
     /// work, and the room a maximised window must leave. Windows still moves, snaps, maximises and resizes the window.
     /// </summary>
 #if RODA_LOOK_PUBLIC
@@ -62,20 +62,38 @@ namespace Roda.Common
             Does(SystemCommands.RestoreWindowCommand, SystemCommands.RestoreWindow);
             Does(SystemCommands.CloseWindowCommand, SystemCommands.CloseWindow);
             Does(KeepOnTop, w => w.Topmost = !w.Topmost);
-            window.DpiChanged += (_, _) => Fit(window);
             window.SourceInitialized += (_, _) =>
             {
                 window.SetValue(HasPinProperty, window.Owner == null && window.ResizeMode != ResizeMode.NoResize);
                 // WPF's own SizeChanged comes before a window that is as high as its content has its new size
-                HwndSource.FromHwnd(new WindowInteropHelper(window).Handle).AddHook((IntPtr handle, int message, IntPtr wParam, IntPtr lParam, ref bool handled) =>
+                HwndSource source = HwndSource.FromHwnd(new WindowInteropHelper(window).Handle);
+                bool seeThrough = SeeThrough(source);
+                source.AddHook((IntPtr handle, int message, IntPtr wParam, IntPtr lParam, ref bool handled) =>
                 {
-                    if (message == 0x0005 /* WM_SIZE */) Fit(window);
+                    if (message == 0x0005 /* WM_SIZE */) Fit(window, seeThrough);
                     return Answer(window, message, wParam, lParam, ref handled);
                 });
-                Fit(window);
+                Fit(window, seeThrough);
+                window.DpiChanged += (_, _) => Fit(window, seeThrough);
                 // WPF measures such a window with Windows' own title bar still on it
                 window.InvalidateMeasure();
             };
+        }
+
+        /// <summary>Lets what is behind the window show in its corners. Cutting them out of the window would cost it Windows' shadow and half
+        /// of each corner's grip; that is left for a Windows without its compositor, such as Ianitor's.</summary>
+        private static bool SeeThrough(HwndSource source)
+        {
+            IntPtr nothing = CreateRectRgn(0, 0, -1, -1);
+            var blur = new Blur { Flags = 3 /* on, and where */, On = 1, Where = nothing };
+            bool done = DwmEnableBlurBehindWindow(source.Handle, ref blur) == 0;
+            DeleteObject(nothing);
+            if (!done) return false;
+            source.CompositionTarget.BackgroundColor = Colors.Transparent;
+            int square = 1, noLine = -2;   // Windows 11 would round the corners, and draw a line of its own around them
+            DwmSetWindowAttribute(source.Handle, 33, ref square, sizeof(int));
+            DwmSetWindowAttribute(source.Handle, 34, ref noLine, sizeof(int));
+            return true;
         }
 
         private const int OnMaximise = 9;   // HTMAXBUTTON
@@ -119,7 +137,7 @@ namespace Roda.Common
             return false;
         }
 
-        private static void Fit(Window window)
+        private static void Fit(Window window, bool seeThrough)
         {
             IntPtr handle = new WindowInteropHelper(window).Handle;
             if (IsIconic(handle) || !GetWindowRect(handle, out Box at)) return;
@@ -127,7 +145,7 @@ namespace Roda.Common
 
             if (IsZoomed(handle))
             {
-                SetWindowRgn(handle, IntPtr.Zero, true);
+                if (!seeThrough) SetWindowRgn(handle, IntPtr.Zero, true);
                 var screen = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
                 if (!GetMonitorInfo(MonitorFromWindow(handle, 2 /* the nearest */), ref screen)) return;
                 Box work = screen.Work;
@@ -138,6 +156,7 @@ namespace Roda.Common
             }
 
             window.SetValue(OverhangProperty, new Thickness());
+            if (seeThrough) return;
             Spot[] shape = Corners(at.Right - at.Left, at.Bottom - at.Top, (int)Math.Round(GetCut(window) * dpi.DpiScaleX));
             SetWindowRgn(handle, CreatePolygonRgn(shape, shape.Length, 1), true);   // Windows owns the region from here
         }
@@ -163,6 +182,13 @@ namespace Roda.Common
         [StructLayout(LayoutKind.Sequential)]
         private struct Leave { public int Size, Flags; public IntPtr Window; public int Time; }
 
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Blur { public int Flags, On; public IntPtr Where; public int Maximised; }
+
+        [DllImport("dwmapi.dll")] private static extern int DwmEnableBlurBehindWindow(IntPtr window, ref Blur blur);
+        [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr window, int which, ref int value, int size);
+        [DllImport("gdi32.dll")] private static extern IntPtr CreateRectRgn(int left, int top, int right, int bottom);
+        [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr thing);
         [DllImport("user32.dll")] private static extern bool TrackMouseEvent(ref Leave leave);
         [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);
         [DllImport("user32.dll")] private static extern bool IsZoomed(IntPtr window);

@@ -9,17 +9,17 @@
 
     <Style x:Key="RodaWindow" TargetType="Window">
         <Setter Property="UseLayoutRounding" Value="True" />
-        <Setter Property="deco:WindowFrame.Cut" Value="6" />
         <Setter Property="WindowChrome.WindowChrome">
             <Setter.Value>
                 <WindowChrome CaptionHeight="32" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
             </Setter.Value>
         </Setter>
+        <!-- after WindowChrome: the last one to listen is asked first, and WindowFrame answers for Maximise -->
+        <Setter Property="deco:WindowFrame.Cut" Value="6" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Window">
-                    <!-- the line's colour is behind the frame too: a corner's edge pixels would be black without it -->
-                    <Border Background="{DynamicResource RodaBarLine}">
+                    <Border>
                         <deco:DecoBorder x:Name="frame" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource RodaBarLine}" Background="{TemplateBinding Background}"
                                          ClipContent="True" Margin="{Binding (deco:WindowFrame.Overhang), RelativeSource={RelativeSource TemplatedParent}}">
                             <DockPanel>
