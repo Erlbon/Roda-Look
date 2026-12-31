@@ -39,6 +39,16 @@ namespace Roda.Common
             set => _file = value;
         }
 
+        /// <summary>Where this program keeps what it remembers: in the user's own folder in Roda, or without Roda where Windows keeps programs' settings.</summary>
+        public static string ProgramFolder
+        {
+            get
+            {
+                string home = Path.Combine(Folder, "Home", Environment.UserName);
+                return Path.Combine(Directory.Exists(home) ? home : Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), typeof(RodaSettings).Assembly.GetName().Name);
+            }
+        }
+
         /// <summary>One text from Roda's settings: "" when Roda has not saved it, null when there is no Roda to follow.</summary>
         public static string Saved(string name)
         {
