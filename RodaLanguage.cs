@@ -48,9 +48,9 @@ namespace Roda.Common
             EventManager.RegisterClassHandler(typeof(FrameworkElement), FrameworkElement.ToolTipOpeningEvent, new ToolTipEventHandler((sender, _) => TranslateToolTip((FrameworkElement)sender)), true);
         }
 
-        /// <param name="saved">Roda's language: null without Roda, "" when nobody has chosen one.</param>
+        /// <param name="saved">Roda's language: null without Roda, "" when nobody has chosen one: Roda is in English then, whatever Windows is in.</param>
         internal static bool Chosen(string saved, CultureInfo windows) =>
-            string.IsNullOrEmpty(saved) ? windows.TwoLetterISOLanguageName is "nb" or "nn" or "no" : saved == "nb_NO";
+            saved == null ? windows.TwoLetterISOLanguageName is "nb" or "nn" or "no" : saved == "nb_NO";
 
         /// <summary>The text in the user's language, for what is not shown by an element of the window's own: a bound text, a file dialog's title.</summary>
         public static string Text(string english) => Norwegian ? _norwegian.Translate(english) : english;
