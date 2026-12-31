@@ -33,6 +33,7 @@
                                                     <Setter Property="ToolTip" Value="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource Self}}" />
                                                 </Style>
                                             </StackPanel.Resources>
+                                            <Button x:Name="pin" Command="{x:Static deco:WindowFrame.KeepOnTop}" Tag="M3,0.5 H7 V5 L9,7 H1 L3,5 Z M5,7 V10" AutomationProperties.Name="Keep on top" />
                                             <Button x:Name="minimise" Command="SystemCommands.MinimizeWindowCommand" Tag="M0,9 H10 M0,0" AutomationProperties.Name="Minimise" />
                                             <Button x:Name="maximise" Command="SystemCommands.MaximizeWindowCommand" Tag="M0,0 H10 V10 H0 Z" AutomationProperties.Name="Maximise" />
                                             <Button x:Name="restore" Command="SystemCommands.RestoreWindowCommand" Tag="M0,3 H7 V10 H0 Z M3,3 V0 H10 V7 H7" AutomationProperties.Name="Restore" Visibility="Collapsed" />
@@ -60,6 +61,20 @@
                         <Trigger Property="IsActive" Value="False">
                             <Setter TargetName="title" Property="Foreground" Value="{DynamicResource RodaBarMuted}" />
                             <Setter TargetName="title" Property="FontWeight" Value="Normal" />
+                        </Trigger>
+                        <Trigger Property="deco:WindowFrame.HasPin" Value="False">
+                            <Setter TargetName="pin" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="Topmost" Value="True">
+                            <Setter TargetName="pin" Property="Foreground" Value="{DynamicResource RodaAccent}" />
+                            <Setter TargetName="pin" Property="Shape.Fill" Value="{DynamicResource RodaAccent}" />
+                            <Setter TargetName="pin" Property="AutomationProperties.Name" Value="Stop keeping on top" />
+                        </Trigger>
+                        <Trigger Property="deco:WindowFrame.OverMaximise" Value="True">
+                            <Setter TargetName="maximise" Property="Background" Value="{DynamicResource MenuHeaderButtonRaised}" />
+                            <Setter TargetName="maximise" Property="BorderBrush" Value="{DynamicResource RodaAccent}" />
+                            <Setter TargetName="restore" Property="Background" Value="{DynamicResource MenuHeaderButtonRaised}" />
+                            <Setter TargetName="restore" Property="BorderBrush" Value="{DynamicResource RodaAccent}" />
                         </Trigger>
                         <Trigger Property="WindowState" Value="Maximized">
                             <Setter TargetName="frame" Property="Cut" Value="False" />

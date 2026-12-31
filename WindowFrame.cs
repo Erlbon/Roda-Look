@@ -39,6 +39,19 @@ namespace Roda.Common
 
         public static void SetTools(DependencyObject window, UIElement tools) => window.SetValue(ToolsProperty, tools);
 
+        /// <summary>The pin in the title bar (4462A): the window stays on top of other windows.</summary>
+        public static readonly RoutedCommand KeepOnTop = new RoutedCommand(nameof(KeepOnTop), typeof(WindowFrame));
+
+        /// <summary>A program's own window has the pin; a question, and a window that belongs to another, have not.</summary>
+        public static readonly DependencyProperty HasPinProperty = DependencyProperty.RegisterAttached("HasPin", typeof(bool), typeof(WindowFrame), new PropertyMetadata(false));
+
+        public static bool GetHasPin(DependencyObject window) => (bool)window.GetValue(HasPinProperty);
+
+        /// <summary>The pointer is on Maximise, where Windows 11 shows its menu of layouts: WPF does not see the pointer there.</summary>
+        public static readonly DependencyProperty OverMaximiseProperty = DependencyProperty.RegisterAttached("OverMaximise", typeof(bool), typeof(WindowFrame), new PropertyMetadata(false));
+
+        public static bool GetOverMaximise(DependencyObject window) => (bool)window.GetValue(OverMaximiseProperty);
+
         private static void OnCut(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var window = (Window)d;
@@ -48,19 +61,62 @@ namespace Roda.Common
             Does(SystemCommands.MaximizeWindowCommand, SystemCommands.MaximizeWindow);
             Does(SystemCommands.RestoreWindowCommand, SystemCommands.RestoreWindow);
             Does(SystemCommands.CloseWindowCommand, SystemCommands.CloseWindow);
+            Does(KeepOnTop, w => w.Topmost = !w.Topmost);
             window.DpiChanged += (_, _) => Fit(window);
             window.SourceInitialized += (_, _) =>
             {
+                window.SetValue(HasPinProperty, window.Owner == null && window.ResizeMode != ResizeMode.NoResize);
                 // WPF's own SizeChanged comes before a window that is as high as its content has its new size
                 HwndSource.FromHwnd(new WindowInteropHelper(window).Handle).AddHook((IntPtr handle, int message, IntPtr wParam, IntPtr lParam, ref bool handled) =>
                 {
                     if (message == 0x0005 /* WM_SIZE */) Fit(window);
-                    return IntPtr.Zero;
+                    return Answer(window, message, wParam, lParam, ref handled);
                 });
                 Fit(window);
                 // WPF measures such a window with Windows' own title bar still on it
                 window.InvalidateMeasure();
             };
+        }
+
+        private const int OnMaximise = 9;   // HTMAXBUTTON
+
+        private static IntPtr Answer(Window window, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            switch (message)
+            {
+                case 0x033F:   // WM_GETTITLEBARINFOEX: buttons without a place, as Chrome answers, so Roda lays no pin of its own over them (1808A)
+                    for (int at = 20; at < 140; at += 4) Marshal.WriteInt32(lParam, at, 0);
+                    handled = true;
+                    return new IntPtr(1);
+                case 0x0084 when Environment.OSVersion.Version.Build >= 22000 && IsOnMaximise(window, lParam):   // WM_NCHITTEST
+                    handled = true;
+                    return new IntPtr(OnMaximise);
+                case 0x00A0:   // WM_NCMOUSEMOVE
+                    window.SetValue(OverMaximiseProperty, wParam.ToInt32() == OnMaximise);
+                    var leave = new Leave { Size = Marshal.SizeOf<Leave>(), Flags = 0x12 /* leaving the title bar */, Window = new WindowInteropHelper(window).Handle };
+                    TrackMouseEvent(ref leave);
+                    break;
+                case 0x02A2:   // WM_NCMOUSELEAVE
+                    window.SetValue(OverMaximiseProperty, false);
+                    break;
+                case 0x00A1 when wParam.ToInt32() == OnMaximise:   // WM_NCLBUTTONDOWN: Windows would draw its own button
+                    handled = true;
+                    break;
+                case 0x00A2 when wParam.ToInt32() == OnMaximise:   // WM_NCLBUTTONUP
+                    window.WindowState = window.WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+                    handled = true;
+                    break;
+            }
+            return IntPtr.Zero;
+        }
+
+        private static bool IsOnMaximise(Window window, IntPtr place)
+        {
+            long at = place.ToInt64();
+            foreach (string name in new[] { "maximise", "restore" })
+                if (window.Template.FindName(name, window) is FrameworkElement { IsVisible: true } button
+                    && new Rect(button.RenderSize).Contains(button.PointFromScreen(new Point((short)at, (short)(at >> 16))))) return true;
+            return false;
         }
 
         private static void Fit(Window window)
@@ -104,6 +160,10 @@ namespace Roda.Common
         [StructLayout(LayoutKind.Sequential)]
         private struct MonitorInfo { public int Size; public Box Whole, Work; public int Flags; }
 
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Leave { public int Size, Flags; public IntPtr Window; public int Time; }
+
+        [DllImport("user32.dll")] private static extern bool TrackMouseEvent(ref Leave leave);
         [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr window);
         [DllImport("user32.dll")] private static extern bool IsZoomed(IntPtr window);
         [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr window, out Box at);
