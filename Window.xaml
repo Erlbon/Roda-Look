@@ -1,0 +1,82 @@
+<!-- The window frame of Roda and its Spokes (4453A): a bar with the name at the left and a double line under it, cut corners, and three
+     small window buttons (3971C). For a window: Style="{DynamicResource RodaWindow}", and its own Background. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:deco="clr-namespace:Roda.Common">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Buttons.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <Style x:Key="RodaWindow" TargetType="Window">
+        <Setter Property="UseLayoutRounding" Value="True" />
+        <Setter Property="deco:WindowFrame.Cut" Value="6" />
+        <Setter Property="WindowChrome.WindowChrome">
+            <Setter.Value>
+                <WindowChrome CaptionHeight="32" ResizeBorderThickness="6" GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Window">
+                    <!-- the line's colour is behind the frame too: a corner's edge pixels would be black without it -->
+                    <Border Background="{DynamicResource RodaBarLine}">
+                        <deco:DecoBorder x:Name="frame" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource RodaBarLine}" Background="{TemplateBinding Background}"
+                                         ClipContent="True" Margin="{Binding (deco:WindowFrame.Overhang), RelativeSource={RelativeSource TemplatedParent}}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Height="35" Padding="11,0,6,0" Background="{DynamicResource RodaBarBack}">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <StackPanel.Resources>
+                                                <Style TargetType="Button" BasedOn="{StaticResource RodaWindowButton}">
+                                                    <Setter Property="Height" Value="24" />
+                                                    <Setter Property="Focusable" Value="False" />
+                                                    <Setter Property="ToolTip" Value="{Binding (AutomationProperties.Name), RelativeSource={RelativeSource Self}}" />
+                                                </Style>
+                                            </StackPanel.Resources>
+                                            <Button x:Name="minimise" Command="SystemCommands.MinimizeWindowCommand" Tag="M0,9 H10 M0,0" AutomationProperties.Name="Minimise" />
+                                            <Button x:Name="maximise" Command="SystemCommands.MaximizeWindowCommand" Tag="M0,0 H10 V10 H0 Z" AutomationProperties.Name="Maximise" />
+                                            <Button x:Name="restore" Command="SystemCommands.RestoreWindowCommand" Tag="M0,3 H7 V10 H0 Z M3,3 V0 H10 V7 H7" AutomationProperties.Name="Restore" Visibility="Collapsed" />
+                                            <Button Command="SystemCommands.CloseWindowCommand" Tag="M0,0 L10,10 M10,0 L0,10" AutomationProperties.Name="Close" />
+                                        </StackPanel>
+                                        <ContentPresenter DockPanel.Dock="Right" Content="{TemplateBinding deco:WindowFrame.Tools}" VerticalAlignment="Center" Margin="0,0,10,0"
+                                                          WindowChrome.IsHitTestVisibleInChrome="True" />
+                                        <Image x:Name="icon" Source="{TemplateBinding Icon}" Width="16" Height="16" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        <TextBlock x:Name="title" Text="{TemplateBinding Title}" FontSize="{x:Static deco:RodaFonts.LargeSize}" FontWeight="SemiBold" Foreground="{DynamicResource RodaBarText}"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                                    </DockPanel>
+                                </Border>
+                                <!-- the double line (2723) -->
+                                <Border DockPanel.Dock="Top" Height="3" BorderThickness="0,1" BorderBrush="{DynamicResource RodaBarLine}" SnapsToDevicePixels="True" />
+                                <AdornerDecorator>
+                                    <ContentPresenter />
+                                </AdornerDecorator>
+                            </DockPanel>
+                        </deco:DecoBorder>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Icon" Value="{x:Null}">
+                            <Setter TargetName="icon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="IsActive" Value="False">
+                            <Setter TargetName="title" Property="Foreground" Value="{DynamicResource RodaBarMuted}" />
+                            <Setter TargetName="title" Property="FontWeight" Value="Normal" />
+                        </Trigger>
+                        <Trigger Property="WindowState" Value="Maximized">
+                            <Setter TargetName="frame" Property="Cut" Value="False" />
+                            <Setter TargetName="frame" Property="CornerRadius" Value="0" />
+                            <Setter TargetName="maximise" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="restore" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="CanMinimize">
+                            <Setter TargetName="maximise" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="ResizeMode" Value="NoResize">
+                            <Setter TargetName="minimise" Property="Visibility" Value="Collapsed" />
+                            <Setter TargetName="maximise" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

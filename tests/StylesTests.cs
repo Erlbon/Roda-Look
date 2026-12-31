@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Media;
@@ -22,7 +25,7 @@ namespace Roda.Look.Tests
                     _ = Application.Current;   // wakes the class that makes pack: addresses work
                     var page = new StackPanel();
                     string program = typeof(StylesTests).Assembly.GetName().Name;
-                    foreach (string file in new[] { "Buttons", "Inputs", "ScrollBar", "Popups", "Lists" })
+                    foreach (string file in new[] { "Buttons", "Inputs", "ScrollBar", "Popups", "Lists", "Window" })
                         page.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"/{program};component/Roda-Look/{file}.xaml", UriKind.Relative) });
                     page.Resources["RodaBarRise"] = Brushes.Red;
                     page.Resources["MenuHeaderButtonSunken"] = Brushes.Green;
@@ -50,6 +53,12 @@ namespace Roda.Look.Tests
                     Assert.Equal(Brushes.White, ((DecoBorder)VisualTreeHelper.GetChild(field, 0)).Background);
                     Assert.Equal(12, bar.DesiredSize.Width);
                     Assert.Equal(RodaFonts.Text, tip.FontFamily);
+
+                    var window = new Window { Title = "Question", ResizeMode = ResizeMode.NoResize, Resources = page.Resources, Style = (Style)page.FindResource("RodaWindow") };
+                    window.ApplyTemplate();
+                    Assert.Equal(new[] { "Close" }, Shown(window));
+                    window.ResizeMode = ResizeMode.CanResize;
+                    Assert.Equal(new[] { "Minimise", "Maximise", "Close" }, Shown(window));
                 }
                 catch (Exception ex) { failed = ex; }
             });
@@ -58,5 +67,10 @@ namespace Roda.Look.Tests
             Assert.True(thread.Join(TimeSpan.FromSeconds(30)), "the styles test hung");
             Assert.Null(failed);
         }
+
+        private static IEnumerable<string> Shown(Window window) => Buttons(VisualTreeHelper.GetChild(window, 0)).Where(b => b.Visibility == Visibility.Visible).Select(AutomationProperties.GetName);
+
+        private static IEnumerable<Button> Buttons(DependencyObject under) =>
+            LogicalTreeHelper.GetChildren(under).OfType<DependencyObject>().SelectMany(child => child is Button b ? new[] { b } : Buttons(child));
     }
 }
