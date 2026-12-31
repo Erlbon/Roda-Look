@@ -63,7 +63,7 @@ namespace Roda.Common
             Box at = place.Normal;
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(file));
+                RodaSettings.MakeFolder(Path.GetDirectoryName(file));
                 File.WriteAllText(file, $"{at.Left} {at.Top} {at.Right} {at.Bottom} {(large ? 1 : 0)}");
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }   // it opens at its usual place next time
