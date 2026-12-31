@@ -99,8 +99,10 @@ namespace Roda.Common
             window.Over(owner);
         }
 
-        private RodaQuestion Over(Window owner)
+        /// <summary>Shows the window over another one, or alone, and waits.</summary>
+        public RodaQuestion Over(Window owner)
         {
+            if (owner != null) Resources.MergedDictionaries.Add(owner.Resources);   // some programs have the look on their window
             if (owner is { IsVisible: true })
             {
                 Owner = owner;
