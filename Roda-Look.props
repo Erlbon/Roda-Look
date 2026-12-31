@@ -5,4 +5,10 @@
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Roda-Look" />
   </ItemGroup>
+
+  <!-- Roda's typefaces (SIL Open Font License 1.1): in the program under component/Fonts/, their licences in Fonts beside it. -->
+  <ItemGroup>
+    <Resource Include="$(MSBuildThisFileDirectory)Fonts\*.ttf" Link="Fonts\%(Filename)%(Extension)" />
+    <None Include="$(MSBuildThisFileDirectory)Fonts\*-OFL.txt" Link="Fonts\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>
