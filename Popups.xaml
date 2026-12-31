@@ -52,16 +52,30 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
-                    <Border x:Name="Row" Background="Transparent" Padding="6,4,16,4">
-                        <StackPanel Orientation="Horizontal">
+                    <Border x:Name="Row" Background="Transparent" Padding="6,4,10,4">
+                        <DockPanel>
+                            <Path x:Name="More" DockPanel.Dock="Right" Data="M0,0 L4,4 0,8" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"
+                                  VerticalAlignment="Center" Margin="12,0,0,0" Visibility="Collapsed" />
+                            <Popup x:Name="PART_Popup" DockPanel.Dock="Right" Placement="Right" HorizontalOffset="8" AllowsTransparency="True" Focusable="False"
+                                   IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+                                <deco:DecoBorder CornerRadius="6" BorderThickness="1" Background="{DynamicResource SettingsContentBackground}" BorderBrush="{DynamicResource RodaBarLine}">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Top" Height="2" Margin="6,0" BorderBrush="{DynamicResource RodaBarLine}" BorderThickness="0,0,0,1" />
+                                        <ItemsPresenter Margin="4,5,4,6" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                                    </DockPanel>
+                                </deco:DecoBorder>
+                            </Popup>
                             <Path x:Name="Tick" Width="16" Data="M3.5,7.5 L6.5,10.5 L11.5,4.5" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.5"
                                   VerticalAlignment="Center" Margin="0,0,6,0" Visibility="Hidden" />
-                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center" />
-                        </StackPanel>
+                            <ContentPresenter ContentSource="Header" VerticalAlignment="Center" Margin="0,0,6,0" />
+                        </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="HasItems" Value="True">
+                            <Setter TargetName="More" Property="Visibility" Value="Visible" />
                         </Trigger>
                         <Trigger Property="IsHighlighted" Value="True">
                             <Setter TargetName="Row" Property="Background" Value="{DynamicResource MenuHeaderButtonRaised}" />
