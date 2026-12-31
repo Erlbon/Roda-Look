@@ -29,6 +29,7 @@ namespace Roda.Common
 
         public RodaQuestion(string text, string title, UIElement sign)
         {
+            text = RodaLanguage.Text(text);
             Title = title;
             SetResourceReference(StyleProperty, "RodaWindow");
             SetResourceReference(BackgroundProperty, "SettingsContentBackground");
