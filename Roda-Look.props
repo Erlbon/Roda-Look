@@ -1,7 +1,8 @@
 <Project>
   <!-- Roda's look, built into the program that imports this file: no DLL of its own, because Roda and several Spokes share one
        folder and each has its own version of this repository. The types are internal, so Roda does not see a Spoke's copy
-       beside its own; RODA_LOOK_PUBLIC, which only Roda.Common sets, makes them public. -->
+       beside its own; RODA_LOOK_PUBLIC, which only Roda.Common sets, makes them public.
+       A page of the program's own, beside its project file, needs another name than these: WPF would build both into one. -->
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Roda-Look" />
     <Page Include="$(MSBuildThisFileDirectory)*.xaml" LinkBase="Roda-Look" />

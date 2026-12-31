@@ -12,7 +12,7 @@ namespace Roda.Look.Tests
     public class StylesTests
     {
         [Fact]
-        public void The_buttons_the_fields_and_the_scroll_bar_are_found_in_the_program_and_drawn_with_its_colours()
+        public void The_styles_are_found_in_the_program_and_drawn_with_its_colours()
         {
             Exception failed = null;
             var thread = new Thread(() =>
@@ -22,7 +22,7 @@ namespace Roda.Look.Tests
                     _ = Application.Current;   // wakes the class that makes pack: addresses work
                     var page = new StackPanel();
                     string program = typeof(StylesTests).Assembly.GetName().Name;
-                    foreach (string file in new[] { "Buttons", "Inputs", "ScrollBar" })
+                    foreach (string file in new[] { "Buttons", "Inputs", "ScrollBar", "Popups", "Lists" })
                         page.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"/{program};component/Roda-Look/{file}.xaml", UriKind.Relative) });
                     page.Resources["RodaBarRise"] = Brushes.Red;
                     page.Resources["MenuHeaderButtonSunken"] = Brushes.Green;
@@ -38,7 +38,10 @@ namespace Roda.Look.Tests
                     page.Children.Add(view);
                     page.Children.Add(on);
                     page.Children.Add(field);
+                    var table = new DataGrid { Style = (Style)page.FindResource("RodaTable") };
+                    var tip = new ToolTip { Style = (Style)page.FindResource(typeof(ToolTip)) };
                     page.Children.Add(bar);
+                    page.Children.Add(table);
                     page.Measure(new Size(200, 200));
 
                     Assert.Equal(Brushes.Red, ((DecoBorder)VisualTreeHelper.GetChild(action, 0)).Background);
@@ -46,6 +49,7 @@ namespace Roda.Look.Tests
                     Assert.Equal(Brushes.Blue, ((DecoBorder)VisualTreeHelper.GetChild(on, 0)).Background);
                     Assert.Equal(Brushes.White, ((DecoBorder)VisualTreeHelper.GetChild(field, 0)).Background);
                     Assert.Equal(12, bar.DesiredSize.Width);
+                    Assert.Equal(RodaFonts.Text, tip.FontFamily);
                 }
                 catch (Exception ex) { failed = ex; }
             });
