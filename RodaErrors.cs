@@ -72,13 +72,20 @@ namespace Roda.Common
 
         private static void Send(string program, bool norwegian, string what)
         {
-            string page = $"https://github.com/Erlbon/Spoke-{program}/issues/new";
-            string body = $"\n\n---\n{program} {typeof(RodaErrors).Assembly.GetName().Version}, Windows {Environment.OSVersion.Version}\n\n{what}";
-            try { Process.Start(new ProcessStartInfo(page + "?body=" + Uri.EscapeDataString(body.Length > 2500 ? body.Substring(0, 2500) : body)) { UseShellExecute = true })?.Dispose(); }
+            try { Process.Start(new ProcessStartInfo(Page(program, "", what)) { UseShellExecute = true })?.Dispose(); }
             catch (Win32Exception)
             {
-                RodaQuestion.Tell(null, (norwegian ? "Ingen nettleser åpnet seg. Siden er " : "No web browser opened. The page is ") + page, program, RodaQuestion.Warning);
+                RodaQuestion.Tell(null, (norwegian ? "Ingen nettleser åpnet seg. Siden er " : "No web browser opened. The page is ") + Project(program) + "/issues/new", program, RodaQuestion.Warning);
             }
+        }
+
+        internal static string Project(string program) => "https://github.com/Erlbon/Spoke-" + program;
+
+        /// <summary>A new issue, with room to write under the question, and the versions. Never the PC's name or any address: the page is public.</summary>
+        internal static string Page(string program, string question, string details)
+        {
+            string body = $"{question}\n\n\n---\n{program} {typeof(RodaErrors).Assembly.GetName().Version}, Windows {Environment.OSVersion.Version}\n\n{details}";
+            return Project(program) + "/issues/new?body=" + Uri.EscapeDataString(body.Length > 2500 ? body.Substring(0, 2500) : body);
         }
 
         /// <summary>The kind of error and where in the code it happened. Not its text, nor the folders of the PC it was built on: the page is public, and the text can name the user's files.</summary>
