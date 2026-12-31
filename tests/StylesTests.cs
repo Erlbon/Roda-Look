@@ -26,17 +26,21 @@ namespace Roda.Look.Tests
                         page.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri($"/{program};component/Roda-Look/{file}.xaml", UriKind.Relative) });
                     page.Resources["RodaBarRise"] = Brushes.Red;
                     page.Resources["MenuHeaderButtonSunken"] = Brushes.Green;
+                    page.Resources["RodaAccent"] = Brushes.Blue;
 
                     var action = new Button { Content = "Go", Style = (Style)page.FindResource("RodaButtonHot") };
                     var view = new Button { Content = "Here", Tag = "sel", Style = (Style)page.FindResource("RodaSegment") };
+                    var on = new ToggleButton { Content = "On", IsChecked = true, Style = (Style)page.FindResource("RodaToggle") };
                     var bar = new ScrollBar();
                     page.Children.Add(action);
                     page.Children.Add(view);
+                    page.Children.Add(on);
                     page.Children.Add(bar);
                     page.Measure(new Size(200, 200));
 
                     Assert.Equal(Brushes.Red, ((DecoBorder)VisualTreeHelper.GetChild(action, 0)).Background);
                     Assert.Equal(Brushes.Green, ((DecoBorder)VisualTreeHelper.GetChild(view, 0)).Background);
+                    Assert.Equal(Brushes.Blue, ((DecoBorder)VisualTreeHelper.GetChild(on, 0)).Background);
                     Assert.Equal(12, bar.DesiredSize.Width);
                 }
                 catch (Exception ex) { failed = ex; }
