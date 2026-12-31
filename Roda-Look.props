@@ -4,6 +4,7 @@
        beside its own; RODA_LOOK_PUBLIC, which only Roda.Common sets, makes them public. -->
   <ItemGroup>
     <Compile Include="$(MSBuildThisFileDirectory)*.cs" LinkBase="Roda-Look" />
+    <Page Include="$(MSBuildThisFileDirectory)*.xaml" LinkBase="Roda-Look" />
   </ItemGroup>
 
   <!-- Roda's typefaces (SIL Open Font License 1.1): in the program under component/Fonts/, their licences in Fonts beside it. -->
