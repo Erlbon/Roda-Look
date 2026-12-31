@@ -19,5 +19,16 @@ namespace Roda.Look.Tests
             Assert.DoesNotContain("secret", what);
             Assert.DoesNotContain(@"\", what);
         }
+
+        [Fact]
+        public void A_feedback_page_belongs_to_the_program_and_names_neither_the_PC_nor_the_user()
+        {
+            string page = Uri.UnescapeDataString(RodaErrors.Page("Quaero", "What happened?", ""));
+
+            Assert.StartsWith("https://github.com/Erlbon/Spoke-Quaero/issues/new?body=What happened?", page);
+            Assert.Contains("Windows " + Environment.OSVersion.Version, page);
+            Assert.DoesNotContain(Environment.MachineName, page);
+            Assert.DoesNotContain(Environment.UserName, page);
+        }
     }
 }
