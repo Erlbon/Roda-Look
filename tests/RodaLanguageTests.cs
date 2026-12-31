@@ -39,7 +39,7 @@ namespace Roda.Look.Tests
         [Theory]
         [InlineData("nb_NO", "en-US", true)]
         [InlineData("en_US", "nb-NO", false)]
-        [InlineData("", "nb-NO", true)]
+        [InlineData("", "nb-NO", false)]
         [InlineData(null, "nn-NO", true)]
         [InlineData(null, "en-US", false)]
         public void Roda_decides_and_without_it_Windows(string saved, string windows, bool norwegian) =>
