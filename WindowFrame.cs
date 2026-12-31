@@ -55,8 +55,8 @@ namespace Roda.Common
         /// <summary>The window buttons' names in Norwegian, for a program that shows Norwegian.</summary>
         public static void InNorwegian(ResourceDictionary resources)
         {
-            resources["RodaKeepOnTop"] = "Hold øverst";
-            resources["RodaStopKeepOnTop"] = "Ikke hold øverst";
+            resources["RodaKeepOnTop"] = "Alltid øverst";
+            resources["RodaStopKeepOnTop"] = "Slutt å holde øverst";
             resources["RodaMinimise"] = "Minimer";
             resources["RodaMaximise"] = "Maksimer";
             resources["RodaRestore"] = "Gjenopprett";

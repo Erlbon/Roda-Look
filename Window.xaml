@@ -51,7 +51,7 @@
                                         <ContentPresenter DockPanel.Dock="Right" Content="{TemplateBinding deco:WindowFrame.Tools}" VerticalAlignment="Center" Margin="0,0,10,0"
                                                           WindowChrome.IsHitTestVisibleInChrome="True" />
                                         <Image x:Name="icon" Source="{TemplateBinding Icon}" Width="16" Height="16" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality" />
-                                        <TextBlock x:Name="title" Text="{TemplateBinding Title}" FontSize="{x:Static deco:RodaFonts.LargeSize}" FontWeight="SemiBold" Foreground="{DynamicResource RodaBarText}"
+                                        <TextBlock x:Name="title" Text="{TemplateBinding Title}" FontFamily="{x:Static deco:RodaFonts.Text}" FontSize="{x:Static deco:RodaFonts.LargeSize}" FontWeight="SemiBold" Foreground="{DynamicResource RodaBarText}"
                                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
                                     </DockPanel>
                                 </Border>
