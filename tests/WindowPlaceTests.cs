@@ -51,7 +51,7 @@ namespace Roda.Look.Tests
                 try
                 {
                     var window = new Window { Width = 300, Height = 200, ShowInTaskbar = false };
-                    WindowPlace.Remember(window, _file);
+                    WindowPlace.RememberIn(window, _file);
                     new WindowInteropHelper(window).EnsureHandle();
                     found = window.WindowState;
                     window.Close();

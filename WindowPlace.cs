@@ -17,10 +17,10 @@ namespace Roda.Common
 #endif
     static class WindowPlace
     {
-        /// <summary>Call before the window is shown.</summary>
-        public static void Remember(Window window) => Remember(window, Path.Combine(RodaSettings.ProgramFolder, "window.txt"));
+        /// <summary>Call before the window is shown. Another kind of window of the same program needs a name of its own.</summary>
+        public static void Remember(Window window, string program, string name = "window") => RememberIn(window, Path.Combine(RodaSettings.ProgramFolder(program), name + ".txt"));
 
-        internal static void Remember(Window window, string file)
+        internal static void RememberIn(Window window, string file)
         {
             window.SourceInitialized += (_, _) => Restore(window, file);
             window.Closing += (_, _) => Save(window, file);
@@ -56,6 +56,9 @@ namespace Roda.Common
             if (!GetWindowPlacement(new WindowInteropHelper(window).Handle, ref place)) return;
             bool large = place.Show == 3 /* maximised */ || place.Show == 2 /* minimised */ && (place.Flags & 2 /* and maximised before that */) != 0;
             Box at = place.Normal;
+            var screen = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+            if (GetMonitorInfo(MonitorFromRect(ref at, 2 /* the nearest */), ref screen)
+                && at.Right - at.Left >= screen.Whole.Right - screen.Whole.Left && at.Bottom - at.Top >= screen.Whole.Bottom - screen.Whole.Top) return;   // a program's own full screen
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
